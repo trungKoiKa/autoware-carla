@@ -1,0 +1,13 @@
+{
+  "folders": [
+    { "name": "1. Autoware + CARLA (đang làm)", "path": "." },
+    { "name": "2. Planning simulator cũ", "path": "../autoware_data" },
+    { "name": "3. Demo CARLA gốc (tham khảo)", "path": "../autoware_src/autoware/docker/examples/demos/carla" }
+  ],
+  "settings": {
+    "files.associations": { "*.launch.xml": "xml", "*.repos": "yaml", "*.code-workspace": "jsonc" },
+    "files.exclude": { "**/*.tar.gz": true, "**/*.tar.gz.part": true, "**/*.whl": true, "**/*.pcd": true },
+    "search.exclude": { "maps/**": true, "logs/**": true, "machine-B/*.tar.gz": true },
+    "workbench.startupEditor": "none"
+  }
+}

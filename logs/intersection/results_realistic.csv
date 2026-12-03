@@ -1,0 +1,44 @@
+run,tag,maneuver,signal,density,reached_goal,time_to_goal_s,collisions,hard_brakes,npc_spawned,moto_ratio,occluder,wait_before_junction_s,stopped_in_junction_s,ego_lag_at_entry_s,ego_min_lag_s,ego_accepted_gap_s,max_rejected_gap_s,min_pet_s,min_ttc_s,npc_forced_brakes,ego_light_on_entry,min_gap_in_junction_m,rejected_gaps,param,main_stop_module,perception
+20261203-153419-r-left-sigcycle-d20-gt-thu1,thu1,left,cycle,20.0,True,45.0,0,0,32,0.3,none,0.0,0.0,,,,,3.45,5.73,0,green,5.45,,,,
+20261203-153702-r-left-sigcycle-d20-gt-moc,moc,left,cycle,20.0,True,44.1,0,0,32,0.3,none,0.0,0.0,1.17,,,,3.95,5.03,0,green,5.44,,,,
+20261203-153929-r-left-sigcycle-d20-gt-moc,moc,left,cycle,20.0,True,42.3,0,0,31,0.3,none,0.0,0.0,,5.0,,,5.5,3.42,0,green,9.14,,,,
+20261203-154525-r-left-sigcycle-d10-gt-moc_v2,moc_v2,left,cycle,10.0,True,42.5,0,0,24,0.3,none,0.0,0.0,,,,,6.9,3.72,0,green,6.0,,,,
+20261203-154735-r-left-sigcycle-d10-gt-moc_v2,moc_v2,left,cycle,10.0,True,42.6,0,0,19,0.3,none,0.0,0.0,,5.58,,,8.55,,0,green,12.6,,,,
+20261203-160043-r-left-sigcycle-d10-gt-moc_v3,moc_v3,left,cycle,10.0,True,42.7,0,0,34,0.3,none,0.0,0.0,,,,,7.7,,0,green,1.57,,,,
+20261203-160253-r-left-sigcycle-d10-gt-moc_v3,moc_v3,left,cycle,10.0,True,43.1,0,0,23,0.3,none,0.0,0.0,,8.76,,,6.9,,0,green,1.58,,,,
+20261203-160525-r-left-sigcycle-d20-gt-moc_v3,moc_v3,left,cycle,20.0,True,42.5,0,0,46,0.3,none,0.0,0.0,0.78,7.4,,,5.35,4.77,0,green,1.58,,,,
+20261203-160756-r-left-sigcycle-d20-gt-moc_v3,moc_v3,left,cycle,20.0,True,44.9,0,0,43,0.3,none,0.0,0.0,,8.72,,,2.55,2.67,0,yellow,1.01,,,,
+20261203-161651-r-left-sigcycle-d10-gt-moc_v4,moc_v4,left,cycle,10.0,True,42.8,0,0,34,0.3,none,0.0,0.0,,,,,7.7,,0,green,1.55,,goc,,gt
+20261203-161854-r-left-sigcycle-d10-gt-moc_v4,moc_v4,left,cycle,10.0,True,42.6,0,0,22,0.3,none,0.0,0.0,,8.76,,,6.85,,0,green,1.57,,goc,,gt
+20261203-162120-r-left-sigcycle-d20-gt-moc_v4,moc_v4,left,cycle,20.0,True,42.6,0,0,46,0.3,none,0.0,0.0,0.68,7.4,,4.75,5.6,4.95,0,green,1.58,0.65 4.75,goc,,gt
+20261203-162345-r-left-sigcycle-d20-gt-moc_v4,moc_v4,left,cycle,20.0,False,,0,2,63,0.3,none,0.0,143.8,1.28,,,2.65,,0.64,1,green,0.51,2.65,goc,"obstacle_stop(142s),intersection(1s)",gt
+20261203-162854-r-left-sigcycle-d10-gt-moc_v5,moc_v5,left,cycle,10.0,True,43.1,0,0,34,0.3,none,0.0,0.0,,,,,7.7,,0,green,1.56,,goc,,gt
+20261203-163059-r-left-sigcycle-d10-gt-moc_v5,moc_v5,left,cycle,10.0,True,43.0,0,0,22,0.3,none,0.0,0.0,5.75,8.76,,,6.9,16.8,0,yellow,1.58,,goc,,gt
+20261203-163326-r-left-sigcycle-d20-gt-moc_v5,moc_v5,left,cycle,20.0,True,42.8,0,0,46,0.3,none,0.0,0.0,0.48,7.4,,4.75,5.8,5.1,0,green,1.56,0.65 4.75,goc,,gt
+20261203-163605-r-left-sigcycle-d20-gt-moc_v5,moc_v5,left,cycle,20.0,True,61.8,0,2,54,0.3,none,0.0,12.4,0.87,5.91,,2.65,3.65,0.52,1,green,0.19,2.65,goc,obstacle_stop(9s),gt
+20261203-163856-r-left-sigoff-d10-gt-moc_v5,moc_v5,left,off,10.0,True,173.3,0,8,83,0.3,none,0.0,123.6,1.12,4.14,9.9,27.7,3.8,3.12,0,none,1.22,2.7 4.9 3.15 3.25 3.1 19.4 5.0 0.6 2.55 10.75 2.95 3.3 27.7 3.4 0.55 3.65 1.5 12.15 5.05 0.15 3.65 3.2,goc,"intersection(111s),obstacle_stop(52s)",gt
+20261203-164339-r-left-sigoff-d10-gt-moc_v5,moc_v5,left,off,10.0,True,46.9,0,0,23,0.3,none,0.0,0.0,1.35,,,1.5,6.0,4.58,0,none,1.36,1.5,goc,,gt
+20261203-165605-r-left-sigoff-d20-gt-moc_v5,moc_v5,left,off,20.0,False,,0,7,120,0.3,none,0.0,145.4,11.69,,,,,3.6,0,none,3.35,,goc,"intersection(139s),obstacle_stop(59s)",gt
+20261203-170029-r-left-sigoff-d20-gt-moc_v5,moc_v5,left,off,20.0,True,97.1,0,5,75,0.3,none,0.0,43.4,8.41,5.69,11.8,15.1,10.05,1.76,0,none,1.25,15.1 12.85 0.1 3.7 3.45 2.4 0.4 2.65,goc,"intersection(35s),dynamic_obstacle_stop(5s)",gt
+20261203-170349-r-left-sigoff-d10-gt-moc_v5b,moc_v5b,left,off,10.0,True,149.7,0,5,75,0.3,none,0.0,100.1,1.07,2.94,11.4,27.7,3.2,2.34,0,none,1.23,2.7 4.65 3.15 3.25 3.1 19.4 5.0 0.6 2.55 10.75 2.95 3.3 27.7 3.4 0.55 3.65 1.5,goc,"intersection(90s),obstacle_stop(43s)",gt
+20261203-171145-r-left-sigcycle-d10-gt-t1,t1,left,cycle,10.0,True,42.8,0,0,34,0.3,none,0.0,0.0,,,,,7.7,,0,yellow,1.57,,intersection.param.t1.yaml,,gt
+20261203-171411-r-left-sigcycle-d10-gt-t1,t1,left,cycle,10.0,True,42.6,0,0,22,0.3,none,0.0,0.0,,8.76,,,6.9,,0,green,1.58,,intersection.param.t1.yaml,,gt
+20261203-171638-r-left-sigcycle-d20-gt-t1,t1,left,cycle,20.0,True,42.8,0,0,46,0.3,none,0.0,0.0,0.48,7.4,,4.75,5.7,4.91,0,green,1.56,0.65 4.75,intersection.param.t1.yaml,,gt
+20261203-171905-r-left-sigcycle-d20-gt-t1,t1,left,cycle,20.0,True,45.2,0,0,43,0.3,none,0.0,0.0,1.17,10.38,,2.65,2.5,3.04,0,green,0.94,2.65,intersection.param.t1.yaml,,gt
+20261203-172133-r-left-sigoff-d10-gt-t1,t1,left,off,10.0,True,115.3,0,5,66,0.3,none,0.0,66.8,1.21,5.35,,19.35,7.65,3.02,0,none,3.25,2.8 5.35 3.15 3.3 3.1 19.35 5.0 0.6 2.55 10.75 2.95 3.3,intersection.param.t1.yaml,"intersection(60s),obstacle_stop(38s)",gt
+20261203-172509-r-left-sigoff-d10-gt-t1,t1,left,off,10.0,True,79.1,0,1,40,0.3,none,0.0,33.1,3.42,6.6,,7.7,9.0,3.1,0,none,1.67,3.2 4.45 3.1 1.9 5.15 7.7 1.8 4.95,intersection.param.t1.yaml,"intersection(30s),obstacle_stop(11s)",gt
+20261203-172811-r-left-sigoff-d20-gt-t1,t1,left,off,20.0,False,,0,6,120,0.3,none,0.0,146.7,10.3,,,,,2.9,0,none,2.28,,intersection.param.t1.yaml,"intersection(141s),dynamic_obstacle_stop(64s)",gt
+20261203-173254-r-left-sigoff-d20-gt-t1,t1,left,off,20.0,True,59.0,0,2,50,0.3,none,0.0,11.6,8.04,2.61,16.6,15.1,4.8,2.24,0,none,2.51,15.1,intersection.param.t1.yaml,"intersection(8s),dynamic_obstacle_stop(2s)",gt
+20261203-173535-r-left-sigcycle-d10-gt-t2,t2,left,cycle,10.0,True,42.8,0,0,34,0.3,none,0.0,0.0,,,,,7.7,,0,green,1.57,,intersection.param.t2.yaml,,gt
+20261203-173803-r-left-sigcycle-d10-gt-t2,t2,left,cycle,10.0,True,42.5,0,0,22,0.3,none,0.0,0.0,,8.76,,,6.9,,0,green,1.59,,intersection.param.t2.yaml,,gt
+20261203-174025-r-left-sigcycle-d20-gt-t2,t2,left,cycle,20.0,True,42.6,0,0,46,0.3,none,0.0,0.0,0.63,7.4,,4.75,5.55,5.09,0,green,1.58,0.65 4.75,intersection.param.t2.yaml,,gt
+20261203-174250-r-left-sigcycle-d20-gt-t2,t2,left,cycle,20.0,True,51.7,0,1,47,0.3,none,0.0,2.1,1.38,,,2.65,3.35,2.96,0,green,0.4,2.65,intersection.param.t2.yaml,,gt
+20261203-174527-r-left-sigoff-d10-gt-t2,t2,left,off,10.0,False,,0,7,84,0.3,none,0.0,147.1,1.26,,,,,3.18,0,none,2.35,,intersection.param.t2.yaml,"intersection(138s),obstacle_stop(55s)",gt
+20261203-175010-r-left-sigoff-d10-gt-t2,t2,left,off,10.0,True,79.8,0,1,40,0.3,none,0.0,33.7,3.42,6.44,,7.7,6.95,2.35,0,none,1.65,3.2 4.45 3.1 1.9 5.15 7.7 1.8 4.95,intersection.param.t2.yaml,"intersection(32s),obstacle_stop(11s)",gt
+20261203-175313-r-left-sigoff-d20-gt-t2,t2,left,off,20.0,False,,0,5,120,0.3,none,0.0,147.0,10.42,,,,,3.6,0,none,3.11,,intersection.param.t2.yaml,"intersection(144s),obstacle_stop(60s)",gt
+20261203-175757-r-left-sigoff-d20-gt-t2,t2,left,off,20.0,True,155.3,0,6,105,0.3,none,0.0,100.7,8.41,4.85,5.85,15.1,5.7,2.12,0,none,1.01,15.1 12.85 0.1 3.7 3.35 0.1 2.8 1.3 1.35 10.9 1.95 2.05 11.7 3.5 3.2 2.7 2.85 2.45 3.4 1.7 1.5 0.25 4.0 6.75 2.4 2.9,intersection.param.t2.yaml,"intersection(89s),obstacle_stop(33s)",gt
+20261203-181124-r-left-sigcycle-d20-gt-video_goc,video_goc,left,cycle,20.0,True,61.0,0,2,52,0.3,none,0.0,12.3,1.54,,,2.65,2.7,0.6,3,green,0.38,2.65,goc,"obstacle_stop(25s),intersection(1s)",gt
+20261203-181829-r-left-sigcycle-d20-gt-video_t1,video_t1,left,cycle,20.0,True,49.4,0,1,46,0.3,none,0.0,1.3,1.7,,,2.65,3.05,1.41,0,green,0.45,2.65,intersection.param.t1.yaml,,gt
+20261203-182643-r-left-sigcycle-d20-gt-phone1_goc,phone1_goc,left,cycle,20.0,True,49.4,0,1,46,0.3,none,0.0,1.3,1.12,,,2.65,2.85,1.2,0,green,0.63,2.65,goc,,gt
+20261203-183033-r-left-sigoff-d10-gt-phone3_goc,phone3_goc,left,off,10.0,True,149.7,0,7,75,0.3,none,0.0,101.4,1.24,2.93,11.5,27.7,3.25,2.29,0,none,1.25,2.75 5.45 3.15 3.3 3.1 19.35 5.0 0.6 2.55 10.75 2.95 3.3 27.7 3.4 0.55 3.65 1.5,goc,"intersection(90s),obstacle_stop(43s)",gt
+20261203-183458-r-left-sigoff-d10-gt-phone4_t1,phone4_t1,left,off,10.0,True,117.3,0,5,66,0.3,none,0.0,66.6,1.21,5.54,,19.35,7.55,3.05,0,none,1.47,2.75 5.3 3.15 3.25 3.15 19.35 5.0 0.6 2.55 10.75 2.95 3.3,intersection.param.t1.yaml,"intersection(57s),obstacle_stop(34s)",gt

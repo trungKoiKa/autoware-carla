@@ -1,0 +1,118 @@
+[
+ {
+  "carla_id": 23,
+  "carla_group": [
+   15,
+   16,
+   17,
+   23
+  ],
+  "junction": 189,
+  "regulatory_element": 9841,
+  "heading_deg_map": -0.2,
+  "approach_lanelets": [
+   3619,
+   3633
+  ],
+  "lanelets": [
+   3619,
+   3633,
+   4880,
+   6052,
+   6851,
+   9649,
+   9690
+  ],
+  "stop_line_center": [
+   -70.09,
+   -26.24
+  ]
+ },
+ {
+  "carla_id": 17,
+  "carla_group": [
+   15,
+   16,
+   17,
+   23
+  ],
+  "junction": 189,
+  "regulatory_element": 9848,
+  "heading_deg_map": -89.8,
+  "approach_lanelets": [
+   3423,
+   3439
+  ],
+  "lanelets": [
+   3356,
+   3363,
+   3423,
+   3439,
+   5471,
+   8937,
+   8985,
+   9159,
+   9327
+  ],
+  "stop_line_center": [
+   -50.58,
+   7.52
+  ]
+ },
+ {
+  "carla_id": 16,
+  "carla_group": [
+   15,
+   16,
+   17,
+   23
+  ],
+  "junction": 189,
+  "regulatory_element": 9855,
+  "heading_deg_map": -180.2,
+  "approach_lanelets": [
+   3963,
+   4022
+  ],
+  "lanelets": [
+   3963,
+   4022,
+   4821,
+   7636,
+   9526,
+   9568
+  ],
+  "stop_line_center": [
+   -23.9,
+   -14.87
+  ]
+ },
+ {
+  "carla_id": 15,
+  "carla_group": [
+   15,
+   16,
+   17,
+   23
+  ],
+  "junction": 189,
+  "regulatory_element": 9862,
+  "heading_deg_map": 90.2,
+  "approach_lanelets": [
+   3294,
+   3306
+  ],
+  "lanelets": [
+   3294,
+   3306,
+   4412,
+   7729,
+   7776,
+   7912
+  ],
+  "stop_line_center": [
+   -43.42,
+   -48.27
+  ]
+ }
+]

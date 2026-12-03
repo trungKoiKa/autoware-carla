@@ -1,0 +1,20 @@
+# File lớn: tải lại / sinh lại được, không đưa lên GitHub (giới hạn 100 MB/file)
+machine-B/*.tar.gz
+wheels/*.whl
+*.pcd
+bundle-B/maps/
+
+# Kết quả chạy, video, build
+logs/*
+!logs/intersection/
+logs/intersection/*
+!logs/intersection/results_realistic.csv
+output/
+scenarios/output/
+ws_e2e/
+__pycache__/
+*.pyc
+
+# Linh tinh
+.vscode/
+*.swp

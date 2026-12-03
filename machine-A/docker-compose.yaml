@@ -1,0 +1,123 @@
+# Autoware (máy A, không cần GPU NVIDIA) <-> CARLA 0.9.16 (máy B, có GPU NVIDIA)
+#
+# Dựa trên demo chính thức: ~/autoware_src/autoware/docker/examples/demos/carla/docker-compose.yaml
+# Khác bản gốc:
+#   - Không có service carla-simulator (CARLA chạy ở máy B, xem ../machine-B/)
+#   - carla-interface kết nối tới CARLA qua host:=${CARLA_HOST}
+#   - Dùng image universe-jazzy (không CUDA), bỏ runtime nvidia
+#   - Perception chạy bằng CPU: lidar_detection_model:=clustering, tắt nhận diện đèn giao thông
+#   - Bỏ spectator-follow (CARLA ở máy B chạy headless nên không có cửa sổ để camera bám theo)
+#   - CARLA Python API cài từ file wheel có sẵn ở ../wheels (không phải tải lại mỗi lần)
+#
+# Chạy bằng: ./run.sh   (đừng gọi docker compose trực tiếp nếu chưa đặt CARLA_HOST)
+
+x-carla-python-api: &carla-python-api |
+  if ! python3 -c "import carla" 2>/dev/null; then
+    USER_SITE="$$(python3 -c 'import site; print(site.getusersitepackages())')"
+    mkdir -p "$$USER_SITE"
+    python3 -m zipfile -e /opt/carla-wheels/carla-0.9.16-cp312-cp312-manylinux_2_31_x86_64.whl "$$USER_SITE"
+  fi
+
+x-common: &common
+  image: ${AUTOWARE_IMAGE:-ghcr.io/autowarefoundation/autoware:universe-jazzy}
+  network_mode: host
+  ipc: host
+  stdin_open: true
+  tty: true
+
+services:
+  carla-interface:
+    <<: *common
+    cap_add:
+      - NET_ADMIN
+    environment:
+      HOST_UID: ${HOST_UID:-1000}
+      HOST_GID: ${HOST_GID:-1000}
+      CARLA_PYTHON_API_BOOTSTRAP: *carla-python-api
+    volumes:
+      - ../wheels:/opt/carla-wheels:ro
+      - ../maps:/home/aw/autoware_data/maps:ro
+      # LANELET_OSM=lanelet2_map.shared.osm: bản đồ đã nối vạch giữa 2 làn ngược chiều (maps/tools/share_centerline.py)
+      - ../maps/${CARLA_MAP:-Town01}/${LANELET_OSM:-lanelet2_map.osm}:/home/aw/autoware_data/maps/${CARLA_MAP:-Town01}/lanelet2_map.osm:ro
+      - ../config-fix:/opt/config-fix:ro
+    command:
+      - bash
+      - -c
+      - |
+        set -e
+        eval "$$CARLA_PYTHON_API_BOOTSTRAP"
+        exec ros2 launch autoware_carla_interface autoware_carla_interface.launch.xml \
+          host:=${CARLA_HOST:?CARLA_HOST chua dat - hay chay ./run.sh} \
+          port:=${CARLA_PORT:-2000} \
+          timeout:=60 \
+          map_path:=/home/aw/autoware_data/maps/${CARLA_MAP:-Town01} \
+          use_light_weight_sensor_mapping:=${CARLA_LIGHT_SENSORS:-true} ${CARLA_SENSOR_MAPPING_FILE:+sensor_mapping_file:=$CARLA_SENSOR_MAPPING_FILE} \
+          spawn_point:=${CARLA_SPAWN_POINT:-None} \
+          traffic_light.publish:=${CARLA_TL_PUBLISH:-false} \
+          traffic_light.force_green:=${CARLA_TL_FORCE_GREEN:-false} \
+          traffic_light.id_map:="${CARLA_TL_ID_MAP:-999999:999999}" \
+          publish_ground_truth_objects:=${CARLA_GT_OBJECTS:-false} \
+          carla_map:="${CARLA_WORLD:- }"
+    # Healthy khi xe ego đã xuất hiện trong CARLA.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - |
+          PYTHONPATH="$$(ls -d /home/*/.local/lib/python3*/site-packages 2>/dev/null | head -1)" \
+          python3 -c "
+          import sys, carla
+          client = carla.Client('${CARLA_HOST}', ${CARLA_PORT:-2000})
+          client.set_timeout(5.0)
+          world = client.get_world()
+          world.wait_for_tick(5.0)
+          sys.exit(0 if any(a.attributes.get('role_name') == 'ego_vehicle'
+                            for a in world.get_actors().filter('vehicle.*')) else 1)
+          "
+      interval: 10s
+      timeout: 10s
+      retries: 18
+      start_period: 60s
+
+  autoware:
+    <<: *common
+    privileged: true
+    depends_on:
+      carla-interface:
+        condition: service_healthy
+    group_add:
+      - video
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_X11_NO_MITSHM=1
+      # true: tracker dùng vật cản chuẩn từ CARLA thay cho clustering (xem config-fix/object_recognition_lidar.launch.xml)
+      - AW_GT_OBJECTS=${CARLA_GT_OBJECTS:-false}
+      - HOST_UID=${HOST_UID:-1000}
+      - HOST_GID=${HOST_GID:-1000}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ../maps:/home/aw/autoware_data/maps:ro
+      # LANELET_OSM=lanelet2_map.shared.osm: bản đồ đã nối vạch giữa 2 làn ngược chiều (maps/tools/share_centerline.py)
+      - ../maps/${CARLA_MAP:-Town01}/${LANELET_OSM:-lanelet2_map.osm}:/home/aw/autoware_data/maps/${CARLA_MAP:-Town01}/lanelet2_map.osm:ro
+      # Vá cho image không CUDA (xem ../config-fix/README):
+      - ../config-fix/object_recognition_lidar.launch.xml:/opt/autoware/autoware_perception_launch/share/autoware_perception_launch/launch/object_recognition/object_recognition_lidar.launch.xml:ro
+      # Tham số module intersection: mặc định bản gốc; INTERSECTION_PARAM=<file trong config-fix> để thử bộ tham số khác
+      - ../config-fix/${INTERSECTION_PARAM:-intersection.param.orig.yaml}:/opt/autoware/autoware_planning_config/share/autoware_planning_config/config/scenario_planning/lane_driving/behavior_planning/behavior_velocity_planner/intersection.param.yaml:ro
+      # Tham số né xe đỗ: mặc định là bản gốc; AVOIDANCE_PARAM=static_obstacle_avoidance.param.yaml để dùng bản vá thử nghiệm
+      - ../config-fix/${AVOIDANCE_PARAM:-static_obstacle_avoidance.param.orig.yaml}:/opt/autoware/autoware_planning_config/share/autoware_planning_config/config/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/autoware_behavior_path_static_obstacle_avoidance_module/static_obstacle_avoidance.param.yaml:ro
+      - ../config-fix/${PREDICTION_PARAM:-map_based_prediction.param.yaml}:/opt/autoware/autoware_perception_config/share/autoware_perception_config/config/object_recognition/prediction/map_based_prediction.param.yaml:ro
+    command:
+      - bash
+      - -c
+      - |
+        ros2 launch autoware_launch e2e_simulator.launch.xml \
+          vehicle_model:=sample_vehicle \
+          sensor_model:=carla_sensor_kit \
+          simulator_type:=carla \
+          launch_simulator_interface:=false \
+          map_path:=/home/aw/autoware_data/maps/${CARLA_MAP:-Town01} \
+          lidar_detection_model:=clustering \
+          occupancy_grid_map_method:=laserscan_based \
+          use_traffic_light_recognition:=false
+        exec bash

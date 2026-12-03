@@ -1,0 +1,31 @@
+/**:
+  ros__parameters:
+    # ---- Model ----------------------------------------------------------------------------------
+    use_mock_model: true            # true = model GIẢ (CPU, test đường ống). false = AutoE2E thật (cần GPU, máy B)
+    mock_target_speed_mps: 3.0      # chỉ dùng khi use_mock_model: true
+    mock_curvature: 0.0             # [1/m] 0 = đi thẳng; 0.05 = vòng tròn bán kính 20 m
+    checkpoint_path: ""             # VD: /home/aw/autoware_data/ml_models/auto_e2e/v1.0/nuplan-epoch-5/checkpoint.pt
+    auto_e2e_repo_path: ""          # VD: /home/aw/auto_e2e  (repo github autowarefoundation/auto_e2e)
+    device: "cuda"
+
+    # ---- Camera (tên khớp sensor_mapping.yaml của autoware_carla_interface, 6 camera) ------------
+    # TODO(ai-thật): AutoE2E học theo rig nuPlan (CAM_F0, L0, R0, L2, B0, R2). Cần ánh xạ + có thể fine-tune.
+    camera_names: ["CAM_FRONT", "CAM_FRONT_LEFT", "CAM_FRONT_RIGHT", "CAM_BACK_LEFT", "CAM_BACK", "CAM_BACK_RIGHT"]
+    image_topic_format: "/sensing/camera/{name}/image_raw"
+    camera_info_topic_format: "/sensing/camera/{name}/camera_info"
+    camera_size: 512
+    front_hi_res_camera: "CAM_FRONT"
+    front_hi_res_size: 1024
+    require_cameras: false          # model giả không cần ảnh; model thật: đặt true
+
+    # ---- Ego / đầu ra -------------------------------------------------------------------------
+    odometry_topic: "/localization/kinematic_state"
+    acceleration_topic: "/localization/acceleration"
+    output_trajectory_topic: "/planning/trajectory"
+    allow_ego_padding: true         # chưa đủ 6.4 s lịch sử thì lặp mẫu cũ nhất
+    rate_hz: 10.0
+
+    # ---- An toàn (lớp cơ bản; validator của Autoware vẫn là lớp chính) -------------------------
+    max_speed_mps: 5.0              # kẹp tốc độ tối đa của quỹ đạo
+    input_timeout_s: 0.5            # mất odometry lâu hơn mức này -> ngừng xuất quỹ đạo
+    publish_debug_marker: true      # vẽ quỹ đạo lên RViz: ~/debug/trajectory_marker

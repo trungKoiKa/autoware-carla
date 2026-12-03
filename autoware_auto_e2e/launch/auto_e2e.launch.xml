@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Chạy AutoE2E node.
+       Test trên máy A (không CARLA):  ros2 launch autoware_auto_e2e auto_e2e.launch.xml use_fake_inputs:=true
+       Với CARLA (máy B):             e2e_simulator ... use_e2e_planning:=true  +  file này (KHÔNG bật VAD cùng lúc) -->
+  <arg name="param_file" default="$(find-pkg-share autoware_auto_e2e)/config/auto_e2e.param.yaml"/>
+  <arg name="use_mock_model" default="true"/>
+  <arg name="use_fake_inputs" default="false" description="true = bật xe + camera giả để test không cần CARLA"/>
+  <arg name="use_sim_time" default="false"/>
+  <arg name="output_trajectory_topic" default="/planning/trajectory"/>
+
+  <node pkg="autoware_auto_e2e" exec="auto_e2e_node" name="auto_e2e" namespace="planning" output="screen">
+    <param from="$(var param_file)"/>
+    <param name="use_mock_model" value="$(var use_mock_model)"/>
+    <param name="output_trajectory_topic" value="$(var output_trajectory_topic)"/>
+    <param name="use_sim_time" value="$(var use_sim_time)"/>
+  </node>
+
+  <node pkg="autoware_auto_e2e" exec="fake_inputs" name="auto_e2e_fake_inputs" output="screen" if="$(var use_fake_inputs)">
+    <param from="$(var param_file)"/>
+  </node>
+</launch>

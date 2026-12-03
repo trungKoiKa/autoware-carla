@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Báo cáo tuần 3 – Autoware + CARLA</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm;
+    @top-left { content: "Báo cáo tiến độ tuần 3 – Autoware + CARLA"; font: 9pt "Noto Sans", sans-serif; color: #555; }
+    @top-right { content: "Hoàng Trung Anh"; font: 9pt "Noto Sans", sans-serif; color: #555; }
+    @bottom-center { content: counter(page) " / " counter(pages); font: 9pt "Noto Sans", sans-serif; color: #555; } }
+  body { font-family: "Noto Sans", "Segoe UI", sans-serif; font-size: 10.5pt; line-height: 1.5; color: #111; }
+  h1 { font-size: 20pt; margin: 0 0 6px; }
+  h2 { font-size: 14pt; margin: 20px 0 6px; }
+  h3 { font-size: 11pt; margin: 12px 0 4px; }
+  p { margin: 4px 0; }
+  ul, ol { margin: 4px 0 4px 0; padding-left: 22px; }
+  li { margin: 2px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 9.5pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid #999; padding: 5px 7px; vertical-align: top; text-align: left; }
+  th { background: #e8e8e8; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.8pt; background: #f2f2f2; padding: 0 3px; border-radius: 2px; overflow-wrap: anywhere; }
+  .muted { color: #555; }
+  .ok { color: #11692f; font-weight: 600; }
+  .no { color: #a11; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Báo cáo tiến độ tuần: Autoware + CARLA (edge case lách xe đỗ, rẽ trái)</h1>
+<p>Hoàng Trung Anh</p>
+<h2>Tổng quan</h2>
+<p>Tuần này hệ thống 2 máy đã chạy được <strong>end-to-end lần đầu</strong>: CARLA 0.9.16 ở máy B, Autoware 2.1.0 ở máy A. Trên nền đó đã dựng lại edge case gặp trên xe thật: xe phải lách qua một xe đỗ lấn làn (CAR 1), đi qua khe hẹp cạnh một xe đỗ bên kia đường (CAR 3), rồi rẽ trái. Tình huống được tái hiện đúng: <strong>Autoware dừng hẳn sau CAR 1</strong>. Đã tìm ra nguyên nhân gốc (bản đồ lanelet + một tham số né xe), sửa xong và <strong>Autoware tự lái qua được tình huống, tới đích</strong>, có video ghi lại. Chưa thử trên xe thật.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Trạng thái</th>
+<th>Kết quả chính</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Chạy Autoware + CARLA trên 2 máy</td>
+<td>Hoàn thành</td>
+<td>Cảm biến, định vị, nhận diện có dữ liệu; xe tự chạy theo goal trên RViz</td>
+</tr>
+<tr>
+<td>2. Dựng kịch bản edge case trên CARLA</td>
+<td>Hoàn thành</td>
+<td>Script đặt 2 xe đỗ theo tham số; video preview; chạy cùng Autoware bằng 1 lệnh</td>
+</tr>
+<tr>
+<td>3. Tìm nguyên nhân Autoware dừng xe</td>
+<td>Hoàn thành</td>
+<td>2 nguyên nhân: bản đồ không nối vạch giữa 2 làn; xe đỗ bị coi là &quot;không rõ có đỗ không&quot;</td>
+</tr>
+<tr>
+<td>4. Sửa bản đồ + tham số, chạy lại</td>
+<td>Hoàn thành (trên CARLA)</td>
+<td>Xe lách trái ~1.8 m, qua khe, rẽ trái, dừng đúng đích</td>
+</tr>
+<tr>
+<td>5. Video kết quả</td>
+<td>Hoàn thành</td>
+<td>Video Autoware tự lái: camera bám đuôi + camera trên cao</td>
+</tr>
+</tbody>
+</table>
+<h2>Task 1. Chạy Autoware + CARLA trên 2 máy</h2>
+<p><strong>Đã làm được:</strong></p>
+<ul>
+<li>Máy B : chạy CARLA có sẵn. Máy A: Autoware 2.1.0.</li>
+<li>Kiểm tra khi chạy: lidar ~10 Hz, <code>/localization/kinematic_state</code> ~20 Hz, vật cản ~9.5 Hz, không node nào chết; xe tự chạy theo goal.</li>
+<li>Sự cố đã xử lý: máy B vào standby làm GPU NVIDIA treo. Cách xử lý: khởi động lại máy B, chạy CARLA kèm <code>systemd-inhibit --what=sleep:idle</code>.</li>
+<li>Sửa <code>machine-A/run.sh</code>: lệnh <code>stop</code> trước đây lỗi vì thiếu <code>CARLA_HOST</code>; thêm bước tự xoá xe ego và cảm biến cũ còn sót trong CARLA (bridge không tự dọn, xe cũ làm định vị lệch 1.6 m).</li>
+</ul>
+<h2>Task 2. Dựng kịch bản edge case trên CARLA</h2>
+<p><strong>Đã làm được:</strong></p>
+<ul>
+<li><code>scenarios/narrow_gap_left_turn.py</code>: tự tìm ngã rẽ trái trên Town01 (mặc định junction 54), đặt CAR 1, CAR 3 đứng yên, in điểm xuất phát và goal cho Autoware. Các chế độ: <code>list</code>, <code>info</code>, <code>preview</code>, <code>spawn</code>, <code>clear</code>, <code>record</code>, <code>reset</code>.</li>
+<li><code>scenarios/run-autoware-scenario.sh</code>: chạy trọn kịch bản bằng 1 lệnh (khởi động Autoware → chờ định vị → kéo định vị khớp GPS → đặt xe đỗ → đặt goal → Engage → theo dõi, ghi log, tùy chọn quay video).</li>
+<li><code>scenarios/watch_autoware.py</code>: mỗi giây ghi vị trí, tốc độ, số vật cản và module planning nào đang dừng/giảm tốc (đọc <code>/planning/planning_factors/*</code>).</li>
+</ul>
+<p><strong>Tham số kịch bản dùng trong các lần chạy:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tham số</th>
+<th>Giá trị</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--car1-fill</code></td>
+<td>0.5</td>
+<td>CAR 1 lấn 50% làn của ego (làn Town01 rộng 4.0 m)</td>
+</tr>
+<tr>
+<td><code>--car3-fill</code></td>
+<td>0.5</td>
+<td>CAR 3 lấn 50% làn đối diện</td>
+</tr>
+<tr>
+<td><code>--gap</code></td>
+<td>4.0 m</td>
+<td>Khe dọc giữa đầu CAR 1 và đuôi CAR 3</td>
+</tr>
+<tr>
+<td>Bề rộng mặt đường còn trống</td>
+<td>4.0 m</td>
+<td>Tính theo chiều ngang giữa 2 xe đỗ</td>
+</tr>
+<tr>
+<td>Xe đỗ</td>
+<td><code>vehicle.tesla.model3</code></td>
+<td>Dài 4.79 m, rộng 2.16 m; CAR 1 cách ngã rẽ 12.2 m, CAR 3 cách 3.4 m</td>
+</tr>
+<tr>
+<td>Điểm xuất phát ego</td>
+<td><code>211.27,-2.04,0.30,0,0,-179.99</code></td>
+<td>Toạ độ CARLA, đưa vào bridge qua <code>CARLA_SPAWN_POINT</code></td>
+</tr>
+<tr>
+<td>Goal (frame map)</td>
+<td>x=154.04, y=-31.02, yaw=-90.1°</td>
+<td>Sau lối ra của nhánh rẽ trái 20 m</td>
+</tr>
+</tbody>
+</table>
+<h2>Task 3. Tìm nguyên nhân Autoware dừng xe</h2>
+<p><strong>Kết quả các lần chạy</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Cấu hình</th>
+<th>Hành vi</th>
+<th>Nguyên nhân (đọc từ Autoware)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Nhận diện lidar clustering, bản đồ gốc, tham số gốc</td>
+<td>Thấy CAR 1 khi còn ~16 m; <code>obstacle_stop</code> dừng xe cách CAR 1 ~5 m; module né đề xuất lách nhưng muộn, đường trả lái <code>safe: false</code></td>
+<td>Nhận diện muộn (ở 30 m chỉ ~15 điểm lidar trên xe)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Vật cản chuẩn từ CARLA, bản đồ gốc, tham số gốc</td>
+<td>Thấy cả 2 xe từ đầu, module né <strong>không kích hoạt</strong>; dừng sau CAR 1</td>
+<td><code>INSUFFICIENT_DRIVABLE_SPACE</code>, <code>to_drivable_bound = 1.90 m</code>: làn ngược chiều không được tính là chỗ lái</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Vật cản chuẩn, <strong>bản đồ đã sửa</strong>, tham số gốc</td>
+<td>Module né kích hoạt, lên kế hoạch <code>SHIFT_LEFT</code> nhưng tự đặt điểm dừng; xe đứng cách CAR 1 ~7 m</td>
+<td><code>AMBIGUOUS_STOPPED_VEHICLE (WAIT AND SEE)</code>, &quot;SYSTEM REQUESTS OPERATOR SUPPORT&quot;; <code>to_drivable_bound = 5.90 m</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Vật cản chuẩn, <strong>bản đồ đã sửa</strong>, <strong>tham số đã sửa</strong></td>
+<td><strong>Lách trái ~1.8 m, qua CAR 1 và CAR 3 ở ~16 km/h, rẽ trái, dừng đúng goal</strong></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nguyên nhân gốc:</strong></p>
+<ol>
+<li><strong>Bản đồ:</strong> module <code>static_obstacle_avoidance</code> chỉ lấn sang làn ngược chiều khi 2 làn <strong>dùng chung một linestring</strong> (vạch giữa) trong bản đồ lanelet2 (điều kiện của <code>use_lane_type: &quot;opposite_direction_lane&quot;</code>). Bản đồ Town01 (autoware-contents) vẽ mỗi làn bằng đường biên riêng: lanelet <code>1027</code> có biên trái <code>1022</code> chỉ mình nó dùng.</li>
+<li><strong>Tham số:</strong> CAR 1 có tỉ lệ dịch <code>ratio = 0.76</code> &lt; <code>th_shiftable_ratio = 0.8</code> nên không được coi là xe đỗ, mà là &quot;xe dừng không rõ&quot; (ambiguous). Với <code>policy: &quot;manual&quot;</code>, module chờ người vận hành duyệt (RTC) rồi mới né.</li>
+</ol>
+<h2>Task 4. Chi tiết các thay đổi</h2>
+<h3>4.1. Tham số Autoware đã thay đổi (planning)</h3>
+<p>File: <code>config-fix/static_obstacle_avoidance.param.yaml</code> (copy từ bản trong image), mount đè vào <code>autoware_planning_config/.../autoware_behavior_path_static_obstacle_avoidance_module/static_obstacle_avoidance.param.yaml</code>. Bật bằng biến <code>AVOIDANCE_PARAM=static_obstacle_avoidance.param.yaml</code>; mặc định vẫn mount bản gốc <code>static_obstacle_avoidance.param.orig.yaml</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Tham số (trong <code>static_obstacle_avoidance</code>)</th>
+<th>Gốc</th>
+<th>Mới</th>
+<th>Lý do / tác dụng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>target_filtering.avoidance_for_ambiguous_vehicle.policy</code></td>
+<td><code>&quot;manual&quot;</code></td>
+<td><code>&quot;auto&quot;</code></td>
+<td>Xe dừng &quot;không rõ có đỗ không&quot; được tự né, không chờ người vận hành duyệt. <strong>Đã kiểm chứng là cần thiết</strong> (lần chạy 3 → 4).</td>
+</tr>
+<tr>
+<td><code>target_filtering.avoidance_for_ambiguous_vehicle.ignore_area.traffic_light.front_distance</code></td>
+<td>20.0 m</td>
+<td>0.0 m</td>
+<td>Không bỏ qua xe &quot;không rõ&quot; đứng trong 20 m trước đèn giao thông (CAR 1 cách ngã rẽ có đèn 12.2 m). <em>Đổi cùng lúc với <code>policy</code>, chưa thử riêng nên chưa chứng minh được là cần.</em></td>
+</tr>
+</tbody>
+</table>
+<p><em>Không thay đổi, nhưng ảnh hưởng tới kịch bản:</em> <code>use_lane_type: &quot;opposite_direction_lane&quot;</code>; <code>parked_vehicle.th_offset_from_centerline: 1.0</code>; <code>parked_vehicle.th_shiftable_ratio: 0.8</code>; <code>target_object.car.lateral_margin</code> soft 0.5 / hard 0.2 m; <code>obstacle_stop.stop_planning.stop_margin: 5.0</code>; <code>obstacle_stop.obstacle_filtering.lateral_margin.nominal: 0.3</code>.</p>
+<h3>4.2. Bản đồ lanelet2</h3>
+<table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Thay đổi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Công cụ</td>
+<td><code>maps/tools/share_centerline.py</code></td>
+</tr>
+<tr>
+<td>Đầu vào → đầu ra</td>
+<td><code>maps/Town01/lanelet2_map.osm</code> → <code>maps/Town01/lanelet2_map.shared.osm</code> (bản gốc giữ nguyên)</td>
+</tr>
+<tr>
+<td>Cách sửa</td>
+<td>Tìm các cặp lanelet ngược chiều có biên trái trùng vị trí nhưng ngược hướng (sai số 0.05 m); cho lanelet thứ hai dùng chung linestring của lanelet thứ nhất; <strong>gộp các node trùng nhau trên toàn bản đồ</strong> (union-find) để giữ liên kết nối tiếp giữa các đoạn làn.</td>
+</tr>
+<tr>
+<td>Kết quả</td>
+<td>46 cặp làn dùng chung vạch giữa (trên 124 lanelet), 211 lượt dùng node được gộp. Số liên kết nối tiếp giữ nguyên 160; route 1027 → 1605 vẫn tìm được; lanelet 1027 có làn ngược chiều bên trái là 1020.</td>
+</tr>
+<tr>
+<td>Lỗi gặp và đã sửa</td>
+<td>Lần đầu chỉ thay linestring, không gộp node → các đoạn làn bị đứt, mission planner báo &quot;Failed to find a proper route&quot;.</td>
+</tr>
+<tr>
+<td>Cách bật</td>
+<td>Biến <code>LANELET_OSM=lanelet2_map.shared.osm</code> (compose mount file này đè lên <code>lanelet2_map.osm</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3>4.3. Thay đổi chỉ dùng cho thử nghiệm (perception, bridge)</h3>
+<table>
+<thead>
+<tr>
+<th>File / tham số</th>
+<th>Gốc → Mới</th>
+<th>Mục đích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bridge <code>publish_ground_truth_objects</code></td>
+<td><code>false</code> → <code>true</code></td>
+<td>CARLA gửi vật cản chuẩn vào <code>/perception/object_recognition/detection/objects</code>, để tách lỗi nhận diện khỏi lỗi planning. Bật bằng <code>CARLA_GT_OBJECTS=true</code>.</td>
+</tr>
+<tr>
+<td><code>config-fix/object_recognition_lidar.launch.xml</code>: <code>input/detection03/objects</code></td>
+<td>output clustering → <code>/perception/object_recognition/detection/objects</code></td>
+<td>Tracker lấy vật cản chuẩn thay cho clustering (chỉ khi <code>AW_GT_OBJECTS=true</code>).</td>
+</tr>
+<tr>
+<td>Cùng file: <code>input/detection03/channel</code></td>
+<td><code>lidar_clustering</code> → <code>detected_objects</code></td>
+<td>Kênh <code>lidar_clustering</code> ghép vật cản kiểu <code>polar</code> (quanh cảm biến) nên mất dấu vật cản chuẩn (frame map) khi xe chạy; kênh <code>detected_objects</code> ghép kiểu BEV.</td>
+</tr>
+<tr>
+<td>Bridge <code>spawn_point</code></td>
+<td><code>None</code> (ngẫu nhiên) → toạ độ kịch bản</td>
+<td>Xe ego luôn xuất phát cùng một chỗ. Biến <code>CARLA_SPAWN_POINT</code>.</td>
+</tr>
+<tr>
+<td>Bridge <code>traffic_light.publish</code>, <code>traffic_light.force_green</code></td>
+<td><code>false</code> → <code>true</code></td>
+<td>Junction 54 có 3 đèn giao thông mà Autoware tắt nhận diện đèn; bridge gửi đèn luôn xanh. Biến <code>CARLA_TL_PUBLISH</code>, <code>CARLA_TL_FORCE_GREEN</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2>Task 5. Video kết quả</h2>
+<ul>
+<li><code>scenarios/output/20261128-123516/autoware.mp4</code> (32 giây): Autoware tự lái lần chạy 4. Bên trái là camera bám đuôi, bên phải là camera trên cao.</li>
+</ul>
+<h2>Vấn đề còn tồn tại</h2>
+<ul>
+<li>Lần chạy thành công dùng <strong>vật cản chuẩn từ CARLA</strong>. Với lidar clustering (giống điều kiện thật hơn) trên bản đồ đã sửa thì chưa thử.</li>
+<li>Xe đi qua khe ở ~16 km/h, khoảng hở ước tính ~0.8 m tới CAR 1 và ~1.4 m tới CAR 3: cần giảm tốc độ khi né trước khi thử xe thật.</li>
+<li>Định vị (NDT) lúc khởi động thường lệch ngang ~1.7 m so với GPS; script phải gọi lại <code>/api/localization/initialize</code> 1–4 lần.</li>
+<li>Một lần xe đang dừng tự nhích ~5 m chạm CAR 1 (phần điều khiển trên CARLA), chưa tìm nguyên nhân.</li>
+<li>Đường Town01 rộng hơn đường thật (làn 4 m); chưa thử các trường hợp chật hơn.</li>
+</ul>
+<h2>Tình trạng bàn giao</h2>
+<table>
+<thead>
+<tr>
+<th>Sản phẩm bàn giao</th>
+<th>Tình trạng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Script dựng kịch bản + chạy tự động</td>
+<td>Đã có (<code>scenarios/</code>)</td>
+</tr>
+<tr>
+<td>Bản đồ Town01 đã sửa + công cụ sửa bản đồ</td>
+<td>Đã có (<code>maps/Town01/lanelet2_map.shared.osm</code>, <code>maps/tools/share_centerline.py</code>)</td>
+</tr>
+<tr>
+<td>File tham số đã sửa</td>
+<td>Đã có (<code>config-fix/static_obstacle_avoidance.param.yaml</code>)</td>
+</tr>
+<tr>
+<td>Log các lần chạy</td>
+<td>Đã có (<code>logs/scenario-20261128-*.log</code>)</td>
+</tr>
+<tr>
+<td>Video demo</td>
+<td>Đã có</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>
