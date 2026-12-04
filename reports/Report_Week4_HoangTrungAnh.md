@@ -2,14 +2,16 @@
 
 Hoàng Trung Anh
 
+Mã nguồn, cấu hình, kịch bản và log: <https://github.com/trungKoiKa/autoware-carla>
+
 Báo cáo gồm 2 phần:
 
-- **Phần chính (mục 1–6):** tune module `intersection` của Autoware để xe đi qua ngã tư đông xe (Town10HD, có đèn và không đèn).
-- **Phần phụ (mục 7–11):** đánh dấu giao lộ trong bản đồ Town01 và chạy lại kịch bản lách xe đỗ rồi rẽ trái của tuần trước.
+- **Phần 1 (mục 1–6):** tune module `intersection` của Autoware để xe đi qua ngã tư đông xe (Town10HD, có đèn và không đèn).
+- **Phần 2 (mục 7–11):** đánh dấu giao lộ trong bản đồ Town01 và chạy lại kịch bản lách xe đỗ rồi rẽ trái của tuần trước.
 
 ## Tóm tắt
 
-### Phần chính: ngã tư đông xe
+### Phần 1: ngã tư đông xe
 
 Task: tune các trường hợp xe đi qua ngã tư đông xe. Phạm vi đã thống nhất: cả ngã tư có đèn và không đèn, tune theo hướng **lưu thông**.
 
@@ -197,7 +199,7 @@ TAG=t1 INTERSECTION_PARAM=intersection.param.t1.yaml ./scenarios/run-realistic-b
 
 ---
 
-# PHẦN PHỤ: ĐÁNH DẤU GIAO LỘ TRONG BẢN ĐỒ TOWN01 VÀ CHẠY LẠI KỊCH BẢN LÁCH XE ĐỖ
+# PHẦN 2: ĐÁNH DẤU GIAO LỘ TRONG BẢN ĐỒ TOWN01 VÀ CHẠY LẠI KỊCH BẢN LÁCH XE ĐỖ
 
 ## 7. Đầu vào
 
