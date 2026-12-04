@@ -1,4 +1,4 @@
-# Báo cáo tuần: Tune Autoware đi qua ngã tư đông xe
+# Báo cáo tuần: Tune Autoware đi qua ngã tư
 
 Hoàng Trung Anh
 
