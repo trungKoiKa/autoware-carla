@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Chuyển báo cáo .md -> .pdf (cùng tên, cùng thư mục) để PDF luôn đồng bộ với md.
-# Dùng: ./reports/md2pdf.sh reports/Report_Week4_HoangTrungAnh.md
+# Dùng: ./reports/md2pdf.sh reports/Report_HoangTrungAnh.md
 # Cần: google-chrome; python-markdown (tự cài vào ~/.cache/md2pdf-venv lần đầu).
 set -euo pipefail
 MD="$(realpath "$1")"
